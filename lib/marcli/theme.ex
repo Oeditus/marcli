@@ -152,6 +152,27 @@ defmodule Marcli.Theme do
             block_quote: "\e[2m",
             block_quote_prefix: "  \u2502 ",
 
+            # GFM Alerts
+            alert_prefix: "  \u2502 ",
+            alert_colors: %{
+              note: "\e[1;34m",
+              tip: "\e[1;32m",
+              important: "\e[1;35m",
+              warning: "\e[1;33m",
+              caution: "\e[1;31m"
+            },
+            alert_icons: %{
+              note: "\u2139 ",
+              tip: "\u2726 ",
+              important: "\u25c6 ",
+              warning: "\u26a0 ",
+              caution: "\u2716 "
+            },
+
+            # Footnotes
+            footnote_ref: "\e[36m",
+            footnote_def: "\e[2m",
+
             # Bullet lists
             bullet_marker: "  \u25b8 ",
             task_checked: "  \u2611 ",
@@ -231,6 +252,11 @@ defmodule Marcli.Theme do
           lmml_embed_bottom: String.t(),
           block_quote: String.t(),
           block_quote_prefix: String.t(),
+          alert_prefix: String.t(),
+          alert_colors: %{atom() => String.t()},
+          alert_icons: %{atom() => String.t()},
+          footnote_ref: String.t(),
+          footnote_def: String.t(),
           bullet_marker: String.t(),
           task_checked: String.t(),
           task_unchecked: String.t(),

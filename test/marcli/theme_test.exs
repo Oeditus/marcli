@@ -84,6 +84,23 @@ defmodule Marcli.ThemeTest do
       assert theme.lmml_ref == "\e[35m"
       assert theme.lmml_embed_top == "  #--"
     end
+
+    test "resolves GFM alert and footnote theme overrides" do
+      theme =
+        Theme.merge(
+          alert_colors: %{note: {"#0088ff", []}},
+          alert_icons: %{note: ""},
+          footnote_ref: "\e[33m",
+          footnote_def: "\e[90m"
+        )
+
+      assert theme.alert_colors.note == "\e[38;2;0;136;255m"
+      # other alert colors remain at defaults
+      assert theme.alert_colors.caution == "\e[1;31m"
+      assert theme.alert_icons.note == ""
+      assert theme.footnote_ref == "\e[33m"
+      assert theme.footnote_def == "\e[90m"
+    end
   end
 
   describe "full render with color-tuple theme" do

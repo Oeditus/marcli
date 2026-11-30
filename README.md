@@ -19,6 +19,8 @@ inline formatting, links, images, and more as richly styled output for terminal 
 - Bullet lists (triangle markers) and ordered lists (circled numbers)
 - Code blocks with optional language headers (syntax-highlighted when a `makeup_lang` lexer is loaded)
 - Block quotes (vertical bar prefix)
+- GFM alerts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`)
+- Footnotes (`[^1]` references and definitions)
 - Thematic breaks (horizontal rules)
 - Links (underlined blue with dimmed URL)
 - Images (bracketed alt text with URL)

@@ -2,7 +2,7 @@ defmodule Marcli.MixProject do
   use Mix.Project
 
   @app :marcli
-  @version "0.5.0"
+  @version "0.6.0"
   @source_url "https://github.com/Oeditus/marcli"
 
   def project do
@@ -49,13 +49,15 @@ defmodule Marcli.MixProject do
 
   defp deps do
     [
+      {:mdex_gfm, ">= 0.0.0"},
       {:mdex_lmml, ">= 0.0.0"},
       {:mdex_multiline_cells, ">= 0.0.0"},
-      {:mdex, "~> 0.11"},
-      {:color, "~> 0.3", optional: true},
+      {:mdex, "~> 0.14"},
+      {:color, "~> 0.3 or ~> 1.0", optional: true},
       {:makeup, "~> 1.2", optional: true},
 
       # Dev / Test
+      {:makeup_patch, "~> 0.1", only: [:dev, :test]},
       {:makeup_elixir, "~> 1.0", only: [:dev, :test]},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
       {:excoveralls, "~> 0.18", only: :test, runtime: false},

@@ -12,6 +12,8 @@ defmodule Marcli do
   - Bullet lists (triangle markers) and ordered lists (circled numbers)
   - Code blocks with optional language headers (syntax-highlighted when a `makeup_lang` lexer is available)
   - Block quotes (vertical bar prefix)
+  - GFM alerts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`)
+  - Footnotes (`[^1]` references and definitions)
   - Thematic breaks (horizontal rules)
   - Links (underlined blue with dimmed URL)
   - Images (bracketed alt text with URL)
@@ -53,14 +55,7 @@ defmodule Marcli do
   alias Marcli.Theme
 
   @parse_opts [
-    plugins: [MdexMultilineCells],
-    extension: [
-      strikethrough: true,
-      tasklist: true,
-      table: true,
-      autolink: true,
-      shortcodes: true
-    ]
+    plugins: [MDExGFM, MdexMultilineCells]
   ]
 
   @extension_languages %{
@@ -241,6 +236,36 @@ defmodule Marcli do
     end)
   end
 
+  defp render_block(%MDEx.Alert{alert_type: type, title: title, nodes: children}, nl, theme) do
+    color = Map.get(theme.alert_colors, type, theme.block_quote)
+    icon = Map.get(theme.alert_icons, type, "")
+    prefix = color <> theme.alert_prefix <> theme.reset
+
+    label =
+      if is_binary(title) and title != "",
+        do: title,
+        else: type |> Atom.to_string() |> String.capitalize()
+
+    header = color <> theme.alert_prefix <> icon <> label <> theme.reset
+
+    if children == [] do
+      header
+    else
+      body =
+        children
+        |> Enum.map_join(nl <> nl, &render_block(&1, nl, theme))
+        |> String.split(nl)
+        |> Enum.map_join(nl, &(prefix <> &1))
+
+      header <> nl <> body
+    end
+  end
+
+  defp render_block(%MDEx.FootnoteDefinition{name: name, nodes: children}, nl, theme) do
+    label = theme.footnote_def <> "[^" <> name <> "]: " <> theme.reset
+    label <> render_item_content(children, nl, theme)
+  end
+
   defp render_block(%MDEx.ThematicBreak{}, _nl, theme),
     do:
       theme.thematic_break <>
@@ -403,6 +428,9 @@ defmodule Marcli do
 
   defp render_inline_node(%MDEx.ShortCode{emoji: emoji}, _theme) when is_binary(emoji), do: emoji
 
+  defp render_inline_node(%MDEx.FootnoteReference{name: name}, theme),
+    do: theme.footnote_ref <> "[^" <> name <> "]" <> theme.reset
+
   # Catch-all for unknown inline nodes
   defp render_inline_node(%{literal: literal}, _theme) when is_binary(literal), do: literal
 
@@ -518,10 +546,21 @@ defmodule Marcli do
     _ -> :ok
   end
 
-  defp extract_language(info) when is_binary(info),
-    do: info |> String.split() |> List.first() |> Kernel.||("") |> String.downcase()
+  defp extract_language(info) when is_binary(info) do
+    info
+    |> String.split()
+    |> List.first()
+    |> Kernel.||("")
+    |> String.downcase()
+    |> normalize_language()
+  end
 
   defp extract_language(_), do: nil
+
+  defp normalize_language("patch"), do: "diff"
+  defp normalize_language("suggestion"), do: "diff"
+  defp normalize_language("suggestion:" <> _), do: "diff"
+  defp normalize_language(lang), do: lang
 
   defp language_from_name(name) when is_binary(name) do
     ext = Path.extname(name) |> String.downcase()

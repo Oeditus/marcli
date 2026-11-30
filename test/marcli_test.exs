@@ -526,4 +526,111 @@ defmodule MarcliTest do
       assert result =~ "  || "
     end
   end
+
+  describe "GFM support (MDExGFM)" do
+    test "renders all five GitHub alert types with colors and icons" do
+      theme = Marcli.Theme.default()
+
+      for {tag, type, label} <- [
+            {"NOTE", :note, "Note"},
+            {"TIP", :tip, "Tip"},
+            {"IMPORTANT", :important, "Important"},
+            {"WARNING", :warning, "Warning"},
+            {"CAUTION", :caution, "Caution"}
+          ] do
+        md = """
+        > [!#{tag}]
+        > Body for #{label}.
+        """
+
+        result = Marcli.render(md)
+        color = theme.alert_colors[type]
+        icon = theme.alert_icons[type]
+
+        assert result =~ color <> theme.alert_prefix <> icon <> label <> theme.reset
+        assert result =~ color <> theme.alert_prefix <> theme.reset <> "Body for #{label}."
+      end
+    end
+
+    test "renders multi-paragraph GFM alert" do
+      md = """
+      > [!NOTE]
+      > First paragraph.
+      >
+      > Second paragraph.
+      """
+
+      result = Marcli.render(md, escape_sequences: false)
+      lines = String.split(result, "\n")
+
+      assert [
+               "  │ ℹ Note",
+               "  │ First paragraph.",
+               "  │ ",
+               "  │ Second paragraph."
+             ] = lines
+    end
+
+    test "renders footnotes references and definitions" do
+      md = """
+      Text with a footnote[^1] and named[^note].
+
+      [^1]: First footnote.
+      [^note]: Named with **bold**.
+      """
+
+      result = Marcli.render(md)
+      theme = Marcli.Theme.default()
+
+      assert result =~ theme.footnote_ref <> "[^1]" <> theme.reset
+      assert result =~ theme.footnote_ref <> "[^note]" <> theme.reset
+      assert result =~ theme.footnote_def <> "[^1]: " <> theme.reset <> "First footnote."
+
+      assert result =~
+               theme.footnote_def <>
+                 "[^note]: " <> theme.reset <> "Named with " <> @bold <> "bold" <> @reset <> "."
+    end
+
+    test "supports relaxed autolinks" do
+      result = Marcli.render("Visit www.example.com or email user@example.com.")
+
+      assert result =~ @underline <> @blue <> "www.example.com" <> @reset
+      assert result =~ @dim <> " (http://www.example.com)" <> @reset
+      assert result =~ @underline <> @blue <> "user@example.com" <> @reset
+      assert result =~ @dim <> " (mailto:user@example.com)" <> @reset
+    end
+
+    test "supports relaxed tasklist matching" do
+      md = """
+      - [X] uppercase checked
+      - [x] lowercase checked
+      - [ ] unchecked
+      """
+
+      result = Marcli.render(md)
+      assert result =~ "  \u2611 uppercase checked"
+      assert result =~ "  \u2611 lowercase checked"
+      assert result =~ "  \u2610 unchecked"
+    end
+
+    test "highlights ```suggestion and ```patch blocks as diff" do
+      Application.ensure_all_started(:makeup_diff)
+      theme = Marcli.Theme.default()
+
+      for info <- ["suggestion", "suggestion:-0+1", "patch", "diff"] do
+        md = """
+        ```#{info}
+        -def foo, do: :old
+        +def foo, do: :new
+        ```
+        """
+
+        result = Marcli.render(md)
+
+        assert result =~ theme.code_border <> theme.code_top <> " " <> info <> theme.reset
+        assert result =~ theme.syntax.generic_deleted <> "-def foo, do: :old" <> theme.reset
+        assert result =~ theme.syntax.generic_inserted <> "+def foo, do: :new" <> theme.reset
+      end
+    end
+  end
 end

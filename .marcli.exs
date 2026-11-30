@@ -62,6 +62,27 @@
   block_quote: "\e[2m",
   block_quote_prefix: "  │ ",
 
+  # -- GFM Alerts -------------------------------------------------------------
+  alert_prefix: "  │ ",
+  alert_colors: %{
+    note: "\e[1;34m",
+    tip: "\e[1;32m",
+    important: "\e[1;35m",
+    warning: "\e[1;33m",
+    caution: "\e[1;31m"
+  },
+  alert_icons: %{
+    note: "ℹ ",
+    tip: "✦ ",
+    important: "◆ ",
+    warning: "⚠ ",
+    caution: "✖ "
+  },
+
+  # -- Footnotes --------------------------------------------------------------
+  footnote_ref: "\e[36m",
+  footnote_def: "\e[2m",
+
   # -- Bullet lists -----------------------------------------------------------
   bullet_marker: "  ▸ ",
   task_checked: "  ☑ ",
